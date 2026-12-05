@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { nanoid } from 'nanoid';
+import CacheService from '../../../cache/redis-service.js';
 
 class CollaborationRepositories {
   constructor() {
@@ -8,6 +9,7 @@ class CollaborationRepositories {
       poolConfig.ssl = { rejectUnauthorized: false };
     }
     this.pool = new Pool(poolConfig);
+    this.cacheService = new CacheService();
   }
 
   async addCollaboration(noteId, userId) {
@@ -19,6 +21,8 @@ class CollaborationRepositories {
     };
 
     const result = await this.pool.query(query);
+
+    await this.cacheService.delete(`notes:${userId}`);
     return result.rows[0].id;
   }
 
@@ -29,6 +33,8 @@ class CollaborationRepositories {
     };
 
     const result = await this.pool.query(query);
+
+    await this.cacheService.delete(`notes:${userId}`);
 
     return result.rows[0];
   }
